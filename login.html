@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Banco Zentro</title>
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#1a2a4a; color:#fff; }
+    .card { background:#203760; border-radius:12px; width:320px; padding:24px; box-shadow:0 10px 24px rgba(0,0,0,.45); }
+    .card h1 { margin-bottom:16px; color:#5bc8ff; }
+    .card label { display:block; margin:.7rem 0 .2rem; font-size:14px; }
+    .card input { width:100%; padding:10px; border-radius:8px; border:1px solid #2e4a72; background:#1c3058; color:#fff; }
+    .card button { width:100%; margin-top:1rem; padding:10px; border:none; border-radius:8px; background:#2e6be6; color:#fff; font-weight:700; cursor:pointer; }
+    .card p { margin:12px 0 0; font-size:13px; color:#aac4e0; }
+    .card a { color:#5bc8ff; text-decoration: none; }
+    .toast { margin-top:12px; color:#ffbaba; font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Entrar</h1>
+    <div><label for="email">Email</label><input id="email" type="email" placeholder="seu@email.com"></div>
+    <div><label for="senha">Senha</label><input id="senha" type="password" placeholder="********"></div>
+    <button id="btnLogin">Login</button>
+    <p>Não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+    <p class="toast" id="toast"></p>
+  </div>
+
+  <script>
+    const toastEl = document.getElementById('toast');
+
+    function showError(msg){ toastEl.textContent = msg; }
+    function clearError(){ toastEl.textContent = ''; }
+
+    function normalizeEmail(email){ return email.trim().toLowerCase(); }
+
+    function getAuth(){ return JSON.parse(localStorage.getItem('zentro_auth') || 'null'); }
+    function setAuth(user){ localStorage.setItem('zentro_auth', JSON.stringify(user)); }
+
+    function initApp(){
+      if (getAuth()) {
+        window.location.href = 'telainicial.html';
+        return;
+      }
+    }
+
+    function login() {
+      clearError();
+      const email = normalizeEmail(document.getElementById('email').value);
+      const senha = document.getElementById('senha').value;
+      if (!email || !senha) return showError('Informe e-mail e senha.');
+
+      const users = JSON.parse(localStorage.getItem('zentro_users') || '{}');
+      const user = users[email];
+      if (!user || user.senha !== senha) {
+        return showError('E-mail ou senha inválidos.');
+      }
+
+      setAuth({ email: email, nome: user.nome, uid: user.uid });
+      window.location.href = 'telainicial.html';
+    }
+
+    document.getElementById('btnLogin').addEventListener('click', login);
+    initApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+:root {
+  --blue: #3b82f6; --dark: #0f172a; --white: #fff;
+  --danger: #ef4444; --glass: rgba(255,255,255,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+
+body { 
+  background: #1E3A8A;
+  color: var(--white); min-height: 100vh; display: grid; place-items: center; padding: 15px;
+}
+
+.container { 
+  background: var(--glass); backdrop-filter: blur(10px); 
+  width: 100%; max-width: 400px; border-radius: 20px; padding: 25px; 
+}
+
+.saldo-box { background: var(--glass); padding: 20px; border-radius: 15px; text-align: center; margin: 20px 0; }
+.saldo-valor { font-size: 2rem; font-weight: bold; display: block; }
+
+.abas { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; }
+.aba { padding: 8px 15px; border-radius: 20px; border: 0; background: none; color: #ccc; cursor: pointer; }
+.aba.active { background: var(--blue); color: var(--white); font-weight: bold; }
+
+.painel { display: none; }
+.painel.active { display: block; animation: f .3s; }
+@keyframes f { from { opacity: 0; } to { opacity: 1; } }
+
+input { width: 100%; padding: 10px; margin: 5px 0 15px; border-radius: 8px; border: 1px solid var(--glass); background: #0004; color: #fff; }
+
+.btn-enviar { width: 100%; padding: 12px; border-radius: 8px; border: 0; background: var(--blue); color: #fff; font-weight: bold; cursor: pointer; }
+.btn-danger { background: var(--danger); }
+.btn-warning { background: #f59e0b; }
+
+#listaExtrato { list-style: none; max-height: 200px; overflow-y: auto; font-size: 0.9rem; }
+.item-extrato { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ffffff10; }
+.pos { color: #10b981; } .neg { color: var(--danger); }
+
+.overlay { position: fixed; inset: 0; background: #000c; display: none; place-items: center; backdrop-filter: blur(4px); }
+.overlay.show { display: grid; }
+.modal { background: #1e293b; padding: 20px; border-radius: 15px; text-align: center; }
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #10b981; padding: 10px 20px; border-radius: 20px; transition: .4s; }
+.toast.show { transform: translateX(-50%) translateY(0); }

@@ -1,0 +1,262 @@
+/* --- Variáveis de cor --- */
+:root {
+    --azul-principal: #1E3A8A;
+    --azul-claro: #2563EB;
+    --verde-acento: rgba(0, 255, 55, 0.15);
+    --azul-acento: rgba(56, 189, 248, 0.2);
+    --branco-acento: rgba(255, 255, 255, 0.08);
+    --amarelo-acento: rgba(255, 200, 0, 0.12);
+    --btn-cor: #38BDF8;
+    --btn-hover: #0EA5E9;
+    --texto-claro: white;
+    --sombra: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--azul-principal);
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+    color: var(--texto-claro);
+    text-align: center;
+    font-size: 50px;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+p {
+    color: var(--texto-claro);
+    text-align: center;
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+/* --- Fundo geométrico --- */
+.fundo-geometrico {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Base compartilhada para todas as formas */
+.circulo-1, .circulo-2, .circulo-3,
+.quadrado-1, .quadrado-2, .quadrado-3,
+.losango-1 {
+    position: absolute;
+    z-index: 1;
+    animation: flutuar 6s ease-in-out infinite;
+}
+
+/* --- Círculos --- */
+.circulo-1 {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background-color: var(--verde-acento);
+    top: 10%;
+    left: 20%;
+}
+
+.circulo-2 {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background-color: var(--azul-acento);
+    top: 70%;
+    right: 10%;
+    animation-delay: 2s;
+}
+
+.circulo-3 {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--branco-acento);
+    top: 40%;
+    right: 25%;
+    animation-delay: 4s;
+}
+
+/* --- Quadrados --- */
+.quadrado-1 {
+    width: 220px;
+    height: 220px;
+    border-radius: 10%;
+    background-color: var(--verde-acento);
+    top: 0%;
+    left: 2%;
+    animation-delay: 3s;
+}
+
+.quadrado-2 {
+    width: 100px;
+    height: 100px;
+    border-radius: 10%;
+    background-color: var(--azul-acento);
+    bottom: 15%;
+    left: 10%;
+    animation-delay: 1s;
+}
+
+.quadrado-3 {
+    width: 60px;
+    height: 60px;
+    border-radius: 8%;
+    background-color: var(--branco-acento);
+    top: 55%;
+    left: 40%;
+    animation-delay: 5s;
+}
+
+/* --- Triângulos --- */
+.triangulo-1, .triangulo-2 {
+    position: absolute;
+    width: 0;
+    height: 0;
+    z-index: 1;
+    animation: flutuar 6s ease-in-out infinite;
+}
+
+.triangulo-1 {
+    border-left: 70px solid transparent;
+    border-right: 70px solid transparent;
+    border-bottom: 120px solid rgba(0, 255, 55, 0.12);
+    top: 25%;
+    right: 5%;
+    animation-delay: 2.5s;
+}
+
+.triangulo-2 {
+    border-left: 40px solid transparent;
+    border-right: 40px solid transparent;
+    border-bottom: 70px solid var(--azul-acento);
+    bottom: 20%;
+    right: 30%;
+    animation-delay: 4.5s;
+}
+
+/* --- Losango --- */
+.losango-1 {
+    width: 90px;
+    height: 90px;
+    border-radius: 5%;
+    background-color: var(--amarelo-acento);
+    bottom: 10%;
+    right: 20%;
+    animation-delay: 1.5s;
+    /* rotação integrada na animação para não conflitar */
+    animation-name: flutuar-rotacao;
+}
+
+/* --- Animações --- */
+@keyframes flutuar {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-15px); }
+}
+
+/* animação especial para formas rotacionadas */
+@keyframes flutuar-rotacao {
+    0%, 100% { transform: rotate(45deg) translateY(0px); }
+    50%       { transform: rotate(45deg) translateY(-15px); }
+}
+
+/* --- Main --- */
+main {
+    position: relative;
+    z-index: 2;
+    padding-top: 40px;
+}
+
+.subtitulo {
+    opacity: 0.8;
+    margin-top: 8px;
+}
+
+/* --- Cards --- */
+.btn-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    margin-top: 50px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: linear-gradient(145deg, #ffffff, #f0f4ff);
+    border-radius: 24px;
+    padding: 36px 40px;
+    text-align: center;
+    width: 220px;
+    height: 300px;
+    box-shadow: var(--sombra);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.card h2 {
+    color: var(--azul-principal);
+    font-size: 20px;
+    margin: 0;
+}
+
+.card p {
+    color: #6b7280;
+    font-size: 14px;
+    opacity: 1;
+    margin: 0;
+}
+
+.icone {
+    font-size: 40px;
+    display: block;
+}
+
+/* --- Botão --- */
+.btn {
+    background-color: var(--btn-cor);
+    color: white;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 60px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    display: inline-block;
+    margin-top: 6px;
+}
+
+.btn:hover {
+    background-color: var(--btn-hover);
+    transform: scale(1.05);
+}
+
+/* --- Footer --- */
+footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    padding: 20px;
+    margin-top: 40px;
+}

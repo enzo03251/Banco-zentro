@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zentro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a2a4a;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    h1 { font-size: 22px; color: #5bc8ff; }
+    #nomeUsuario { font-size: 13px; color: #aac4e0; }
+
+    .saldo-box {
+      background: #243656;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .saldo-label { font-size: 11px; color: #aac4e0; display: block; margin-bottom: 4px; }
+    .saldo-valor { font-size: 32px; font-weight: bold; display: block; margin-bottom: 6px; }
+    .saldo-valor.negativo { color: #ff6b6b; }
+    .limite-label { font-size: 12px; color: #aac4e0; }
+    .limite-label strong { color: #5bc8ff; }
+
+    .abas {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .aba {
+      flex: 1;
+      padding: 9px 4px;
+      border: none;
+      border-radius: 8px;
+      background: #243656;
+      color: #aac4e0;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .aba.active { background: #2e6be6; color: #fff; }
+
+    .painel { display: none; flex-direction: column; gap: 12px; }
+    .painel.active { display: flex; }
+
+    label { font-size: 12px; color: #aac4e0; display: block; margin-bottom: 4px; }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #243656;
+      border: 1px solid #2e4a72;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus { border-color: #5bc8ff; }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-blue   { background: #2e6be6; color: #fff; }
+    .btn-red    { background: #e63e3e; color: #fff; }
+    .btn-yellow { background: #e6a02e; color: #000; }
+    .btn-ghost  { background: transparent; border: 1px solid #2e4a72; color: #aac4e0; }
+
+    #listaExtrato { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .item-extrato {
+      background: #243656;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item-extrato strong { font-size: 13px; display: block; }
+    .item-extrato small  { font-size: 11px; color: #aac4e0; }
+    .pos { color: #5bc8ff; font-weight: bold; }
+    .neg { color: #ff6b6b; font-weight: bold; }
+    .vazio { text-align: center; color: #aac4e0; padding: 24px 0; }
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .overlay.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #1e3560;
+      border-radius: 10px;
+      padding: 24px;
+      width: 90%; max-width: 340px;
+    }
+    .modal p { margin-bottom: 18px; }
+    .modal strong { color: #e6a02e; }
+    .modal-btns { display: flex; gap: 8px; }
+    .modal-btns button { flex: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #2e6be6;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.erro { background: #e63e3e; }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <p>Saldo insuficiente. Usar <strong id="modalVal"></strong> do limite?</p>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+        <button class="btn btn-yellow" id="btnConfirmar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>Zentro</h1>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="nomeUsuario">Olá, Usuário</span>
+        <button class="btn btn-ghost" onclick="logout()" style="padding:6px 10px;">Sair</button>
+      </div>
+    </header>
+
+    <div class="saldo-box">
+      <span class="saldo-label">Saldo disponível</span>
+      <span class="saldo-valor" id="saldoAtual">R$ 0,00</span>
+      <span class="limite-label">Limite: <strong id="limiteAtual">R$ 500,00</strong></span>
+    </div>
+
+    <div class="abas">
+      <button class="aba active" data-aba="deposito">Depósito</button>
+      <button class="aba" data-aba="saque">Saque</button>
+      <button class="aba" data-aba="transferencia">Transferência</button>
+      <button class="aba" data-aba="extrato">Extrato</button>
+    </div>
+
+    <div class="painel active" id="painel-deposito">
+      <div><label>Valor</label><input type="number" id="valorDeposito" placeholder="0,00"></div>
+      <div><label>Descrição</label><input type="text" id="descDeposito" placeholder="Opcional..."></div>
+      <button class="btn btn-blue" onclick="depositar()">Depositar</button>
+    </div>
+
+    <div class="painel" id="painel-saque">
+      <div><label>Valor</label><input type="number" id="valorSaque" placeholder="0,00"></div>
+      <div><label>Descrição</label><input type="text" id="descSaque" placeholder="Opcional..."></div>
+      <button class="btn btn-red" onclick="sacar()">Sacar</button>
+    </div>
+
+    <div class="painel" id="painel-transferencia">
+      <div><label>Destino (CPF)</label><input type="text" id="destTransf" placeholder="000.000.000-00"></div>
+      <div><label>Valor</label><input type="number" id="valorTransf" placeholder="0,00"></div>
+      <div><label>Descrição</label><input type="text" id="descTransf" placeholder="Opcional..."></div>
+      <button class="btn btn-yellow" onclick="transferir()">Transferir</button>
+    </div>
+
+    <div class="painel" id="painel-extrato">
+      <ul id="listaExtrato"><li class="vazio">Nenhuma operação ainda.</li></ul>
+      <button class="btn btn-ghost" onclick="limpar()">Limpar histórico</button>
+    </div>
+  </div>
+
+  <p class="toast" id="toast"></p>
+  <script src="telainicial.js"></script>
+</body>
+</html>
