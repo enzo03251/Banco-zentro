@@ -4,57 +4,124 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadastro - Banco Zentro</title>
-  <link rel="stylesheet" href="index.css">
-  <link rel="stylesheet" href="cadastro.css">
+  <link rel="stylesheet" href="index.css?v=5">
+  <link rel="stylesheet" href="auth.css?v=5">
+  <link rel="stylesheet" href="cadastro.css?v=5">
 </head>
-<body>
-  <div class="card">
-    <h1>Cadastro</h1>
-    <div><label for="nome">Nome</label><input id="nome" type="text" placeholder="Seu nome completo"></div>
-    <div><label for="email">Email</label><input id="email" type="email" placeholder="seu@email.com"></div>
-    <div><label for="senha">Senha</label><input id="senha" type="password" placeholder="********"></div>
-    <div><label for="confirmar">Confirmar senha</label><input id="confirmar" type="password" placeholder="********"></div>
-    <button id="btnCadastro">Criar conta</button>
-    <p>Já tem conta? <a href="login.html">Entrar</a></p>
-    <a href="index.html" class="btn-voltar" style="display:block; margin-top:10px; text-align:center; color:#cbd5e1;">Voltar ao Index</a>
-    <p class="toast" id="toast"></p>
-  </div>
+<body class="fundo-geometrico">
 
-  <script>
+  <div class="circulo-1"></div>
+  <div class="quadrado-1"></div>
+  <div class="circulo-2"></div>
+  <div class="quadrado-2"></div>
+  <div class="triangulo-1"></div>
+  <div class="triangulo-2"></div>
+  <div class="circulo-3"></div>
+  <div class="quadrado-3"></div>
+  <div class="losango-1"></div>
+
+  <main class="main-auth main-auth-cadastro">
+    <div class="card auth-card">
+      <h2>Cadastro</h2>
+      
+      <form id="formCadastro">
+        <div class="input-group">
+          <label for="nome">Nome Completo</label>
+          <input id="nome" type="text" placeholder="Seu nome completo" required>
+        </div>
+        <div class="input-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="seu@email.com" required>
+        </div>
+        <div class="input-group">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+        </div>
+        <div class="input-group">
+          <label for="confirmar">Confirmar Senha</label>
+          <input id="confirmar" type="password" placeholder="Repita sua senha" required minlength="6">
+        </div>
+        
+        <button type="submit" class="btn btn-full">Criar Conta</button>
+      </form>
+
+      <p>Já tem conta? <a href="login.html">Entrar</a></p>
+      <a href="index.html" class="link-voltar">Voltar ao Início</a>
+      <p class="toast" id="toast"></p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { cadastrarUsuario, monitorarAuthenticacao } from './firebase-config.js';
+
     const toastEl = document.getElementById('toast');
-    function showError(msg){ toastEl.textContent = msg; }
-    function clearError(){ toastEl.textContent = ''; }
-    function normalizeEmail(email){ return email.trim().toLowerCase(); }
-    function newUid(){ return 'uid_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
 
-    function cadastrar() {
+    function showError(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.color = '#ffbaba';
+    }
+
+    function clearError() {
+      toastEl.textContent = '';
+    }
+
+    function normalizeEmail(email) {
+      return email.trim().toLowerCase();
+    }
+
+    async function handleCadastro(e) {
+      e.preventDefault();
       clearError();
+
       const nome = document.getElementById('nome').value.trim();
       const email = normalizeEmail(document.getElementById('email').value);
       const senha = document.getElementById('senha').value;
       const confirmar = document.getElementById('confirmar').value;
 
-      if (!nome || !email || !senha || !confirmar) return showError('Preencha todos os campos.');
-      if (senha.length < 6) return showError('A senha deve ter ao menos 6 caracteres.');
-      if (senha !== confirmar) return showError('Senhas não coincidem.');
+      // Validações
+      if (!nome) {
+        return showError('Digite seu nome completo.');
+      }
 
-      const users = JSON.parse(localStorage.getItem('zentro_users') || '{}');
-      if (users[email]) return showError('Email já cadastrado. Faça login.');
+      if (senha.length < 6) {
+        return showError('A senha deve ter no mínimo 6 caracteres.');
+      }
 
-      const uid = newUid();
-      users[email] = { nome, senha, uid };
-      localStorage.setItem('zentro_users', JSON.stringify(users));
+      if (senha !== confirmar) {
+        return showError('As senhas não coincidem.');
+      }
 
-      const accountKey = 'zentro_conta_' + uid;
-      const initialAccount = { nome, saldo: 0, limite: 500, operacoes: [] };
-      localStorage.setItem(accountKey, JSON.stringify(initialAccount));
+      try {
+        const resultado = await cadastrarUsuario(email, senha, nome);
 
-      localStorage.setItem('zentro_auth', JSON.stringify({ email, nome, uid }));
+        if (resultado.sucesso) {
+          // Redirecionar para telainicial
+          window.location.href = 'telainicial.html';
+        }
+      } catch (erro) {
+        let mensagem = 'Erro ao criar conta';
 
-      window.location.href = 'telainicial.html';
+        if (erro.code === 'auth/email-already-in-use') {
+          mensagem = 'Email já cadastrado. Faça login.';
+        } else if (erro.code === 'auth/weak-password') {
+          mensagem = 'Senha muito fraca.';
+        } else if (erro.code === 'auth/invalid-email') {
+          mensagem = 'Email inválido.';
+        }
+
+        showError(mensagem);
+      }
     }
 
-    document.getElementById('btnCadastro').addEventListener('click', cadastrar);
+    // Verificar se usuário já está autenticado
+    monitorarAuthenticacao((usuario) => {
+      if (usuario) {
+        // Usuário já está logado, redirecionar para telainicial
+        window.location.href = 'telainicial.html';
+      }
+    });
+
+    document.getElementById('formCadastro').addEventListener('submit', handleCadastro);
   </script>
 </body>
 </html>

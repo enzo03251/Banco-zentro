@@ -4,56 +4,101 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Banco Zentro</title>
-  <link rel="stylesheet" href="index.css">
-  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="index.css?v=5">
+  <link rel="stylesheet" href="auth.css?v=5">
+  <link rel="stylesheet" href="login.css?v=5">
 </head>
-<body>
-  <div class="card">
-    <h1>Entrar</h1>
-    <div><label for="email">Email</label><input id="email" type="email" placeholder="seu@email.com"></div>
-    <div><label for="senha">Senha</label><input id="senha" type="password" placeholder="********"></div>
-    <button id="btnLogin">Login</button>
-    <p>Não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
-    <a href="index.html" class="btn-voltar" style="display:block; margin-top:10px; text-align:center; color:#cbd5e1;">Voltar ao Index</a>
-    <p class="toast" id="toast"></p>
-  </div>
+<body class="fundo-geometrico">
 
-  <script>
+  <div class="circulo-1"></div>
+  <div class="quadrado-1"></div>
+  <div class="circulo-2"></div>
+  <div class="quadrado-2"></div>
+  <div class="triangulo-1"></div>
+  <div class="triangulo-2"></div>
+  <div class="circulo-3"></div>
+  <div class="quadrado-3"></div>
+  <div class="losango-1"></div>
+
+  <main class="main-auth">
+    <div class="card auth-card">
+      <h2>Entrar</h2>
+      
+      <form id="formLogin">
+        <div class="input-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="seu@email.com" required>
+        </div>
+        <div class="input-group">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" placeholder="********" required>
+        </div>
+        
+        <button type="submit" class="btn btn-full">Login</button>
+      </form>
+
+      <p>Não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+      <a href="index.html" class="link-voltar">Voltar ao Início</a>
+      <p class="toast" id="toast"></p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { fazerLogin, monitorarAuthenticacao } from './firebase-config.js';
+
     const toastEl = document.getElementById('toast');
 
-    function showError(msg){ toastEl.textContent = msg; }
-    function clearError(){ toastEl.textContent = ''; }
-
-    function normalizeEmail(email){ return email.trim().toLowerCase(); }
-
-    function getAuth(){ return JSON.parse(localStorage.getItem('zentro_auth') || 'null'); }
-    function setAuth(user){ localStorage.setItem('zentro_auth', JSON.stringify(user)); }
-
-    function initApp(){
-      if (getAuth()) {
-        window.location.href = 'telainicial.html';
-        return;
-      }
+    function showError(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.color = '#ffbaba';
     }
 
-    function login() {
+    function clearError() {
+      toastEl.textContent = '';
+    }
+
+    function normalizeEmail(email) {
+      return email.trim().toLowerCase();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
       clearError();
+
       const email = normalizeEmail(document.getElementById('email').value);
       const senha = document.getElementById('senha').value;
-      if (!email || !senha) return showError('Informe e-mail e senha.');
 
-      const users = JSON.parse(localStorage.getItem('zentro_users') || '{}');
-      const user = users[email];
-      if (!user || user.senha !== senha) {
-        return showError('E-mail ou senha inválidos.');
+      try {
+        const resultado = await fazerLogin(email, senha);
+        
+        if (resultado.sucesso) {
+          // Redirecionar para telainicial
+          window.location.href = 'telainicial.html';
+        }
+      } catch (erro) {
+        let mensagem = 'Erro ao fazer login';
+        
+        if (erro.code === 'auth/user-not-found') {
+          mensagem = 'Usuário não encontrado.';
+        } else if (erro.code === 'auth/wrong-password') {
+          mensagem = 'Senha incorreta.';
+        } else if (erro.code === 'auth/invalid-email') {
+          mensagem = 'Email inválido.';
+        }
+        
+        showError(mensagem);
       }
-
-      setAuth({ email: email, nome: user.nome, uid: user.uid });
-      window.location.href = 'telainicial.html';
     }
 
-    document.getElementById('btnLogin').addEventListener('click', login);
-    initApp();
+    // Verificar se usuário já está autenticado
+    monitorarAuthenticacao((usuario) => {
+      if (usuario) {
+        // Usuário já está logado, redirecionar para telainicial
+        window.location.href = 'telainicial.html';
+      }
+    });
+
+    document.getElementById('formLogin').addEventListener('submit', handleLogin);
   </script>
 </body>
 </html>

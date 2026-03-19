@@ -85,6 +85,12 @@
 
     input:focus { border-color: #5bc8ff; }
 
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .btn {
       padding: 12px;
       border: none;
@@ -171,7 +177,6 @@
       <h1>Zentro</h1>
       <div class="top-menu">
         <a href="index.html">Home</a>
-        <a href="teladecadastro.html">Tela inicial</a>
         <button onclick="logout()">Sair</button>
       </div>
       <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
@@ -193,21 +198,21 @@
     </div>
 
     <div class="painel active" id="painel-deposito">
-      <div><label>Valor</label><input type="number" id="valorDeposito" placeholder="0,00"></div>
-      <div><label>Descrição</label><input type="text" id="descDeposito" placeholder="Opcional..."></div>
+      <div class="input-group"><label>Valor</label><input type="number" id="valorDeposito" placeholder="0,00"></div>
+      <div class="input-group"><label>Descrição</label><input type="text" id="descDeposito" placeholder="Opcional..."></div>
       <button class="btn btn-blue" onclick="depositar()">Depositar</button>
     </div>
 
     <div class="painel" id="painel-saque">
-      <div><label>Valor</label><input type="number" id="valorSaque" placeholder="0,00"></div>
-      <div><label>Descrição</label><input type="text" id="descSaque" placeholder="Opcional..."></div>
+      <div class="input-group"><label>Valor</label><input type="number" id="valorSaque" placeholder="0,00"></div>
+      <div class="input-group"><label>Descrição</label><input type="text" id="descSaque" placeholder="Opcional..."></div>
       <button class="btn btn-red" onclick="sacar()">Sacar</button>
     </div>
 
     <div class="painel" id="painel-transferencia">
-      <div><label>Destino (CPF)</label><input type="text" id="destTransf" placeholder="000.000.000-00"></div>
-      <div><label>Valor</label><input type="number" id="valorTransf" placeholder="0,00"></div>
-      <div><label>Descrição</label><input type="text" id="descTransf" placeholder="Opcional..."></div>
+      <div class="input-group"><label>Destino (CPF)</label><input type="text" id="destTransf" placeholder="000.000.000-00"></div>
+      <div class="input-group"><label>Valor</label><input type="number" id="valorTransf" placeholder="0,00"></div>
+      <div class="input-group"><label>Descrição</label><input type="text" id="descTransf" placeholder="Opcional..."></div>
       <button class="btn btn-yellow" onclick="transferir()">Transferir</button>
     </div>
 
@@ -218,6 +223,6 @@
   </div>
 
   <p class="toast" id="toast"></p>
-  <script src="telainicial.js"></script>
+  <script type="module" src="telainicial.js"></script>
 </body>
 </html>
