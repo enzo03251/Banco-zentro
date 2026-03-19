@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
 /* --- Variáveis de cor --- */
 :root {
     --azul-principal: #1E3A8A;
@@ -21,7 +23,7 @@
 body {
     background-color: var(--azul-principal);
     min-height: 100vh;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Roboto', Arial, Helvetica, sans-serif;
 }
 
 h1 {

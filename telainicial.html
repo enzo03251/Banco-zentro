@@ -30,6 +30,10 @@
     h1 { font-size: 22px; color: #5bc8ff; }
     #nomeUsuario { font-size: 13px; color: #aac4e0; }
 
+    .top-menu { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .top-menu a, .top-menu button { background: #2e6be6; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; text-decoration: none; }
+    .top-menu button { background: #e63e3e; }
+
     .saldo-box {
       background: #243656;
       border-radius: 10px;
@@ -69,7 +73,8 @@
 
     input {
       width: 100%;
-      padding: 10px 12px;
+      max-width: 260px;
+      padding: 8px 10px;
       background: #243656;
       border: 1px solid #2e4a72;
       border-radius: 8px;
@@ -164,9 +169,13 @@
   <div class="container">
     <header>
       <h1>Zentro</h1>
-      <div style="display:flex; align-items:center; gap:10px;">
+      <div class="top-menu">
+        <a href="index.html">Home</a>
+        <a href="teladecadastro.html">Tela inicial</a>
+        <button onclick="logout()">Sair</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
         <span id="nomeUsuario">Olá, Usuário</span>
-        <button class="btn btn-ghost" onclick="logout()" style="padding:6px 10px;">Sair</button>
       </div>
     </header>
 
