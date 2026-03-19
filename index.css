@@ -197,7 +197,7 @@ main {
     border-radius: 24px;
     padding: 36px 40px;
     text-align: center;
-    width: 220px;
+    width: 275px;
     height: 300px;
     box-shadow: var(--sombra);
     transition: transform 0.3s ease, box-shadow 0.3s ease;

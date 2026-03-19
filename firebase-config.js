@@ -27,36 +27,47 @@ const db = getFirestore(app);
 
 /**
  * Cria nova conta de usuário
+ * @param {string} email
+ * @param {string} senha
+ * @param {string} nome
+ * @param {string} cpf - apenas números, 11 dígitos (ex: "12345678901")
  */
-export async function cadastrarUsuario(email, senha, nome) {
+export async function cadastrarUsuario(email, senha, nome, cpf) {
   try {
-    // Criar usuário no Firebase Auth
-    const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
-    const uid = userCredential.user.uid;
+    console.log('CPF recebido:', cpf);
+    console.log('Tamanho do CPF:', cpf?.length);
 
-    // Criar documento do usuário no Firestore
+    const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+    const user = userCredential.user;
+
+    // 🔥 garante que o usuário está autenticado de verdade
+    await user.getIdToken();
+
+    const uid = user.uid;
+
     const userDoc = {
       nome: nome,
       email: email,
+      cpf: cpf,
       uid: uid,
       dataCriacao: new Date().toISOString()
     };
 
+    console.log('Salvando no Firestore...', userDoc);
     await setDoc(doc(db, "usuarios", uid), userDoc);
+    console.log('Usuarios salvo!');
 
-    // Criar conta bancária inicial
-    const contaDoc = {
+    await setDoc(doc(db, "contas", uid), {
       saldo: 0,
       limite: 500,
       operacoes: [],
       dataCriacao: new Date().toISOString()
-    };
-
-    await setDoc(doc(db, "contas", uid), contaDoc);
+    });
+    console.log('Conta bancaria salva!');
 
     return { sucesso: true, uid, usuario: userDoc };
   } catch (erro) {
-    console.error("Erro ao cadastrar:", erro);
+    console.error('ERRO DETALHADO:', erro.code, erro.message);
     throw erro;
   }
 }
@@ -69,9 +80,8 @@ export async function fazerLogin(email, senha) {
     const userCredential = await signInWithEmailAndPassword(auth, email, senha);
     const uid = userCredential.user.uid;
 
-    // Buscar dados do usuário
     const userDoc = await getDoc(doc(db, "usuarios", uid));
-    
+
     if (!userDoc.exists()) {
       throw new Error("Dados do usuário não encontrados");
     }
@@ -116,7 +126,7 @@ export function monitorarAuthenticacao(callback) {
 export async function obterConta(uid) {
   try {
     const contaDoc = await getDoc(doc(db, "contas", uid));
-    
+
     if (!contaDoc.exists()) {
       throw new Error("Conta não encontrada");
     }
@@ -147,16 +157,14 @@ export async function atualizarConta(uid, dados) {
 export async function registrarTransacao(uid, tipo, valor, descricao, destId = null) {
   try {
     const transacao = {
-      tipo: tipo, // 'deposito', 'saque', 'transferencia'
+      tipo: tipo,
       valor: parseFloat(valor),
       descricao: descricao,
       destId: destId,
       data: new Date().toISOString()
     };
 
-    // Adicionar à coleção de transações
     const transacaoRef = await addDoc(collection(db, `contas/${uid}/transacoes`), transacao);
-
     return { sucesso: true, id: transacaoRef.id };
   } catch (erro) {
     console.error("Erro ao registrar transação:", erro);
@@ -175,15 +183,10 @@ export async function obterTransacoes(uid) {
 
     const transacoes = [];
     querySnapshot.forEach((doc) => {
-      transacoes.push({
-        id: doc.id,
-        ...doc.data()
-      });
+      transacoes.push({ id: doc.id, ...doc.data() });
     });
 
-    // Ordena por data decrescente
     transacoes.sort((a, b) => new Date(b.data) - new Date(a.data));
-
     return transacoes;
   } catch (erro) {
     console.error("Erro ao obter transações:", erro);
@@ -204,8 +207,7 @@ export async function obterUsuarioPorEmail(email) {
       throw new Error("Usuário não encontrado");
     }
 
-    const usuario = querySnapshot.docs[0].data();
-    return usuario;
+    return querySnapshot.docs[0].data();
   } catch (erro) {
     console.error("Erro ao buscar usuário:", erro);
     throw erro;
@@ -218,39 +220,9 @@ export async function obterUsuarioPorEmail(email) {
 export async function obterUsuario(uid) {
   try {
     const usuarioDoc = await getDoc(doc(db, "usuarios", uid));
-    
+
     if (!usuarioDoc.exists()) {
-      // Se o documento não existe, criar um com dados do Auth
-      const usuario = auth.currentUser;
-      if (usuario) {
-        const novoUsuario = {
-          nome: usuario.email.split('@')[0],
-          email: usuario.email,
-          uid: uid,
-          dataCriacao: new Date().toISOString()
-        };
-        
-        await setDoc(doc(db, "usuarios", uid), novoUsuario);
-        
-        // Também criar conta bancária se não existir
-        try {
-          const contaDoc = await getDoc(doc(db, "contas", uid));
-          if (!contaDoc.exists()) {
-            await setDoc(doc(db, "contas", uid), {
-              saldo: 0,
-              limite: 500,
-              operacoes: [],
-              dataCriacao: new Date().toISOString()
-            });
-          }
-        } catch (e) {
-          console.warn("Erro ao criar conta:", e);
-        }
-        
-        return novoUsuario;
-      }
-      
-      throw new Error("Usuário não encontrado");
+      throw new Error("Usuário não encontrado. Faça um novo cadastro.");
     }
 
     return usuarioDoc.data();
@@ -280,12 +252,12 @@ export async function deletarTodasTransacoes(uid) {
   try {
     const transacoesRef = collection(db, `contas/${uid}/transacoes`);
     const querySnapshot = await getDocs(transacoesRef);
-    
+
     const deletePromises = [];
     querySnapshot.forEach((d) => {
       deletePromises.push(deleteDoc(d.ref));
     });
-    
+
     await Promise.all(deletePromises);
     return { sucesso: true };
   } catch (erro) {

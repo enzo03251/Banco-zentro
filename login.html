@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
   <link rel="stylesheet" href="auth.css?v=5">
   <link rel="stylesheet" href="login.css?v=5">
 </head>
+
 <body class="fundo-geometrico">
 
   <div class="circulo-1"></div>
@@ -23,17 +25,22 @@
   <main class="main-auth">
     <div class="card auth-card">
       <h2>Entrar</h2>
-      
+
       <form id="formLogin">
         <div class="input-group">
           <label for="email">Email</label>
           <input id="email" type="email" placeholder="seu@email.com" required>
         </div>
         <div class="input-group">
+          <label for="CPF">CPF</label>
+          <input id="CPF" type="text" placeholder="000.000.000-00" maxlength="14" oninput="mascaraCPF(this)"
+            inputmode="numeric" required>
+        </div>
+        <div class="input-group">
           <label for="senha">Senha</label>
           <input id="senha" type="password" placeholder="********" required>
         </div>
-        
+
         <button type="submit" class="btn btn-full">Login</button>
       </form>
 
@@ -66,26 +73,40 @@
       clearError();
 
       const email = normalizeEmail(document.getElementById('email').value);
+      const cpfComMascara = document.getElementById('CPF').value.trim();
+      const cpf = cpfComMascara.replace(/\D/g, ''); // Remove máscara → só números
       const senha = document.getElementById('senha').value;
+
+      // Validações antes de chamar o Firebase
+      if (cpf.length !== 11) return showError('Digite um CPF válido.');
 
       try {
         const resultado = await fazerLogin(email, senha);
-        
+
         if (resultado.sucesso) {
-          // Redirecionar para telainicial
+          // Verificar se o CPF informado bate com o CPF cadastrado
+          if (resultado.usuario.cpf !== cpf) {
+            return showError('CPF incorreto.');
+          }
+
           window.location.href = 'telainicial.html';
         }
       } catch (erro) {
         let mensagem = 'Erro ao fazer login';
-        
-        if (erro.code === 'auth/user-not-found') {
+
+        if (erro.code === 'auth/invalid-credential') {
+          // Firebase moderno unifica email/senha errados neste código
+          mensagem = 'Email ou senha incorretos.';
+        } else if (erro.code === 'auth/user-not-found') {
           mensagem = 'Usuário não encontrado.';
         } else if (erro.code === 'auth/wrong-password') {
           mensagem = 'Senha incorreta.';
         } else if (erro.code === 'auth/invalid-email') {
           mensagem = 'Email inválido.';
+        } else if (erro.code === 'auth/too-many-requests') {
+          mensagem = 'Muitas tentativas. Tente novamente mais tarde.';
         }
-        
+
         showError(mensagem);
       }
     }
@@ -93,7 +114,6 @@
     // Verificar se usuário já está autenticado
     monitorarAuthenticacao((usuario) => {
       if (usuario) {
-        // Usuário já está logado, redirecionar para telainicial
         window.location.href = 'telainicial.html';
       }
     });
@@ -101,4 +121,5 @@
     document.getElementById('formLogin').addEventListener('submit', handleLogin);
   </script>
 </body>
+
 </html>

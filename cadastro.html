@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
   <link rel="stylesheet" href="auth.css?v=5">
   <link rel="stylesheet" href="cadastro.css?v=5">
 </head>
+
 <body class="fundo-geometrico">
 
   <div class="circulo-1"></div>
@@ -23,11 +25,16 @@
   <main class="main-auth main-auth-cadastro">
     <div class="card auth-card">
       <h2>Cadastro</h2>
-      
+
       <form id="formCadastro">
         <div class="input-group">
           <label for="nome">Nome Completo</label>
           <input id="nome" type="text" placeholder="Seu nome completo" required>
+        </div>
+        <div class="input-group">
+          <label for="CPF">CPF</label>
+          <input id="CPF" type="text" placeholder="000.000.000-00" maxlength="14" oninput="mascaraCPF(this)"
+            inputmode="numeric" required>
         </div>
         <div class="input-group">
           <label for="email">Email</label>
@@ -41,7 +48,7 @@
           <label for="confirmar">Confirmar Senha</label>
           <input id="confirmar" type="password" placeholder="Repita sua senha" required minlength="6">
         </div>
-        
+
         <button type="submit" class="btn btn-full">Criar Conta</button>
       </form>
 
@@ -52,76 +59,79 @@
   </main>
 
   <script type="module">
-    import { cadastrarUsuario, monitorarAuthenticacao } from './firebase-config.js';
+  import { cadastrarUsuario, monitorarAuthenticacao } from './firebase-config.js';
 
-    const toastEl = document.getElementById('toast');
+  const toastEl = document.getElementById('toast');
+  let acabouDeCadastrar = false; // 🔥 controle
 
-    function showError(msg) {
-      toastEl.textContent = msg;
-      toastEl.style.color = '#ffbaba';
-    }
+  function showError(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.color = '#ffbaba';
+  }
 
-    function clearError() {
-      toastEl.textContent = '';
-    }
+  function clearError() {
+    toastEl.textContent = '';
+  }
 
-    function normalizeEmail(email) {
-      return email.trim().toLowerCase();
-    }
+  function normalizeEmail(email) {
+    return email.trim().toLowerCase();
+  }
 
-    async function handleCadastro(e) {
-      e.preventDefault();
-      clearError();
+  window.mascaraCPF = function(input) {
+    let v = input.value.replace(/\D/g, '');
+    v = v.substring(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    input.value = v;
+  }
 
-      const nome = document.getElementById('nome').value.trim();
-      const email = normalizeEmail(document.getElementById('email').value);
-      const senha = document.getElementById('senha').value;
-      const confirmar = document.getElementById('confirmar').value;
+  async function handleCadastro(e) {
+    e.preventDefault();
+    clearError();
 
-      // Validações
-      if (!nome) {
-        return showError('Digite seu nome completo.');
-      }
+    const nome = document.getElementById('nome').value.trim();
+    const cpfComMascara = document.getElementById('CPF').value.trim();
+    const cpf = cpfComMascara.replace(/\D/g, '');
+    const email = normalizeEmail(document.getElementById('email').value);
+    const senha = document.getElementById('senha').value;
+    const confirmar = document.getElementById('confirmar').value;
 
-      if (senha.length < 6) {
-        return showError('A senha deve ter no mínimo 6 caracteres.');
-      }
+    if (!nome) return showError('Digite seu nome completo.');
+    if (cpf.length !== 11) return showError('Digite um CPF válido.');
+    if (senha.length < 6) return showError('A senha deve ter no mínimo 6 caracteres.');
+    if (senha !== confirmar) return showError('As senhas não coincidem.');
 
-      if (senha !== confirmar) {
-        return showError('As senhas não coincidem.');
-      }
+    try {
+      acabouDeCadastrar = true; // 🔥 marca que está cadastrando
 
-      try {
-        const resultado = await cadastrarUsuario(email, senha, nome);
+      const resultado = await cadastrarUsuario(email, senha, nome, cpf);
 
-        if (resultado.sucesso) {
-          // Redirecionar para telainicial
-          window.location.href = 'telainicial.html';
-        }
-      } catch (erro) {
-        let mensagem = 'Erro ao criar conta';
-
-        if (erro.code === 'auth/email-already-in-use') {
-          mensagem = 'Email já cadastrado. Faça login.';
-        } else if (erro.code === 'auth/weak-password') {
-          mensagem = 'Senha muito fraca.';
-        } else if (erro.code === 'auth/invalid-email') {
-          mensagem = 'Email inválido.';
-        }
-
-        showError(mensagem);
-      }
-    }
-
-    // Verificar se usuário já está autenticado
-    monitorarAuthenticacao((usuario) => {
-      if (usuario) {
-        // Usuário já está logado, redirecionar para telainicial
+      if (resultado.sucesso) {
         window.location.href = 'telainicial.html';
       }
-    });
 
-    document.getElementById('formCadastro').addEventListener('submit', handleCadastro);
-  </script>
+    } catch (erro) {
+      acabouDeCadastrar = false;
+
+      let mensagem = 'Erro ao criar conta';
+      if (erro.code === 'auth/email-already-in-use') mensagem = 'Email já cadastrado. Faça login.';
+      else if (erro.code === 'auth/weak-password') mensagem = 'Senha muito fraca.';
+      else if (erro.code === 'auth/invalid-email') mensagem = 'Email inválido.';
+
+      showError(mensagem);
+    }
+  }
+
+  // 🔥 CORRIGIDO
+  monitorarAuthenticacao((usuario) => {
+    if (usuario && !acabouDeCadastrar) {
+      window.location.href = 'telainicial.html';
+    }
+  });
+
+  document.getElementById('formCadastro').addEventListener('submit', handleCadastro);
+</script>
 </body>
+
 </html>
